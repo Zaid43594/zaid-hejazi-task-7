@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AppointmentController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DoctorController;
 use App\Http\Controllers\Api\DoctorScheduleController;
+use App\Http\Controllers\Api\MedicalRecordController;
 use App\Http\Controllers\Api\PatientController;
 use App\Http\Controllers\Api\RBAC\RoleController;
 use App\Http\Controllers\Api\SlotController;
@@ -68,6 +69,30 @@ Route::middleware('auth:api')->group(function () {
 
     Route::post('/appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])
         ->middleware('permission:appointment.cancel|appointment.cancelAny');
+
+    // Appointment status workflow
+    Route::post('/appointments/{appointment}/confirm', [AppointmentController::class, 'confirm'])
+        ->middleware('permission:appointment.confirm');
+
+    Route::post('/appointments/{appointment}/arrive', [AppointmentController::class, 'arrive'])
+        ->middleware('permission:appointment.markArrived');
+
+    Route::post('/appointments/{appointment}/no-show', [AppointmentController::class, 'noShow'])
+        ->middleware('permission:appointment.markNoShow');
+
+    Route::post('/appointments/{appointment}/complete', [AppointmentController::class, 'complete'])
+        ->middleware('permission:appointment.complete');
+
+    // Medical records
+    Route::get('/appointments/{appointment}/medical-record', [MedicalRecordController::class, 'show'])
+        ->middleware('permission:medicalRecord.viewAll|medicalRecord.viewOwn');
+
+    Route::put('/appointments/{appointment}/medical-record', [MedicalRecordController::class, 'upsert'])
+        ->middleware('permission:medicalRecord.write');
+
+    // Doctor's own schedule
+    Route::get('/doctors/{doctor}/appointments', [AppointmentController::class, 'forDoctor'])
+        ->middleware('permission:appointment.viewAll|appointment.viewOwn');
 });
 
 // Specialties
