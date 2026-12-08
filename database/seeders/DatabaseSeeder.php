@@ -15,12 +15,14 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            RBAC\PermissionSeeder::class,
+            RBAC\SuperAdmin::class,
+            RBAC\Receptionist::class,
+            RBAC\Doctor::class,
+            RBAC\Patient::class,
+            DemoDataSeeder::class,
         ]);
-
     }
 }
