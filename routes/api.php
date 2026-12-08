@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\Api\AppointmentController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DoctorController;
 use App\Http\Controllers\Api\DoctorScheduleController;
 use App\Http\Controllers\Api\PatientController;
 use App\Http\Controllers\Api\RBAC\RoleController;
+use App\Http\Controllers\Api\SlotController;
 use App\Http\Controllers\Api\SpecialtyController;
 use Illuminate\Support\Facades\Route;
 
@@ -49,6 +51,23 @@ Route::middleware('auth:api')->group(function () {
 
     Route::post('/roles/{role}/assign-user', [RoleController::class, 'assignRoleToUser'])
         ->middleware('permission:role.assignUser');
+
+    // Available slots
+    Route::get('/doctors/{doctor}/slots', [SlotController::class, 'index'])
+        ->middleware('permission:slot.view');
+
+    // Appointments
+    Route::get('/appointments', [AppointmentController::class, 'index'])
+        ->middleware('permission:appointment.viewAll|appointment.viewOwn');
+
+    Route::get('/appointments/{appointment}', [AppointmentController::class, 'show'])
+        ->middleware('permission:appointment.viewAll|appointment.viewOwn');
+
+    Route::post('/appointments', [AppointmentController::class, 'store'])
+        ->middleware('permission:appointment.book|appointment.bookForPatient');
+
+    Route::post('/appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])
+        ->middleware('permission:appointment.cancel|appointment.cancelAny');
 });
 
 // Specialties

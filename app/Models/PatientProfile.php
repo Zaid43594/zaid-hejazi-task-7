@@ -30,4 +30,10 @@ class PatientProfile extends Model
     {
         return $this->hasMany(Appointment::class);
     }
+
+    public function isCurrentlyRestricted(): bool
+    {
+        return $this->is_restricted
+            && ($this->restricted_until === null || $this->restricted_until->isFuture());
+    }
 }

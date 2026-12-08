@@ -21,4 +21,9 @@ enum AppointmentStatus: string
     {
         return [self::Pending, self::Confirmed, self::Arrived, self::Completed];
     }
+
+    public static function activeValues(): array
+    {
+        return array_map(fn(self $s) => $s->value, self::active());
+    }
 }
