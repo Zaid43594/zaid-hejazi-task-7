@@ -1,1 +1,0 @@
-# zaid-hejazi-task-7
