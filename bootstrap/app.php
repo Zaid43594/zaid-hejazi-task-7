@@ -16,6 +16,8 @@ use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Spatie\Permission\Exceptions\UnauthorizedException as PermissionDeniedException;
+
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -53,4 +55,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->render(fn(BusinessRuleException $e) =>
         ApiResponse::error($e->getMessage(), $e->status()));
+
+        $exceptions->render(fn(PermissionDeniedException $e) =>
+        ApiResponse::error('You are not authorized to perform this action', 403));
     })->create();

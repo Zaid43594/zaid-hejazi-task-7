@@ -93,30 +93,31 @@ Route::middleware('auth:api')->group(function () {
     // Doctor's own schedule
     Route::get('/doctors/{doctor}/appointments', [AppointmentController::class, 'forDoctor'])
         ->middleware('permission:appointment.viewAll|appointment.viewOwn');
+
+
+    // Specialties
+    Route::get('/specialties', [SpecialtyController::class, 'index'])->middleware('permission:specialty.viewAll');
+    Route::get('/specialties/{specialty}', [SpecialtyController::class, 'show'])->middleware('permission:specialty.viewAll');
+    Route::post('/specialties', [SpecialtyController::class, 'store'])->middleware('permission:specialty.create');
+    Route::put('/specialties/{specialty}', [SpecialtyController::class, 'update'])->middleware('permission:specialty.update');
+    Route::delete('/specialties/{specialty}', [SpecialtyController::class, 'destroy'])->middleware('permission:specialty.delete');
+
+    // Doctors
+    Route::get('/doctors', [DoctorController::class, 'index'])->middleware('permission:doctor.viewAll');
+    Route::get('/doctors/{doctor}', [DoctorController::class, 'show'])->middleware('permission:doctor.viewAll');
+    Route::post('/doctors', [DoctorController::class, 'store'])->middleware('permission:doctor.create');
+    Route::put('/doctors/{doctor}', [DoctorController::class, 'update'])->middleware('permission:doctor.update');
+    Route::delete('/doctors/{doctor}', [DoctorController::class, 'destroy'])->middleware('permission:doctor.delete');
+    Route::put('/doctors/{doctor}/specialties', [DoctorController::class, 'assignSpecialties'])->middleware('permission:doctor.assignSpecialty');
+
+    // Doctor schedules
+    Route::get('/doctors/{doctor}/schedules', [DoctorScheduleController::class, 'index'])->middleware('permission:schedule.viewAll');
+    Route::post('/doctors/{doctor}/schedules', [DoctorScheduleController::class, 'store'])->middleware('permission:schedule.create');
+    Route::put('/schedules/{schedule}', [DoctorScheduleController::class, 'update'])->middleware('permission:schedule.update');
+    Route::delete('/schedules/{schedule}', [DoctorScheduleController::class, 'destroy'])->middleware('permission:schedule.delete');
+
+    // Patients
+    Route::post('/patients', [PatientController::class, 'store'])->middleware('permission:patient.create');
+    Route::post('/patients/{patient}/remove-restriction', [PatientController::class, 'removeRestriction'])
+        ->middleware('permission:patient.removeRestriction');
 });
-
-// Specialties
-Route::get('/specialties', [SpecialtyController::class, 'index'])->middleware('permission:specialty.viewAll');
-Route::get('/specialties/{specialty}', [SpecialtyController::class, 'show'])->middleware('permission:specialty.viewAll');
-Route::post('/specialties', [SpecialtyController::class, 'store'])->middleware('permission:specialty.create');
-Route::put('/specialties/{specialty}', [SpecialtyController::class, 'update'])->middleware('permission:specialty.update');
-Route::delete('/specialties/{specialty}', [SpecialtyController::class, 'destroy'])->middleware('permission:specialty.delete');
-
-// Doctors
-Route::get('/doctors', [DoctorController::class, 'index'])->middleware('permission:doctor.viewAll');
-Route::get('/doctors/{doctor}', [DoctorController::class, 'show'])->middleware('permission:doctor.viewAll');
-Route::post('/doctors', [DoctorController::class, 'store'])->middleware('permission:doctor.create');
-Route::put('/doctors/{doctor}', [DoctorController::class, 'update'])->middleware('permission:doctor.update');
-Route::delete('/doctors/{doctor}', [DoctorController::class, 'destroy'])->middleware('permission:doctor.delete');
-Route::put('/doctors/{doctor}/specialties', [DoctorController::class, 'assignSpecialties'])->middleware('permission:doctor.assignSpecialty');
-
-// Doctor schedules
-Route::get('/doctors/{doctor}/schedules', [DoctorScheduleController::class, 'index'])->middleware('permission:schedule.viewAll');
-Route::post('/doctors/{doctor}/schedules', [DoctorScheduleController::class, 'store'])->middleware('permission:schedule.create');
-Route::put('/schedules/{schedule}', [DoctorScheduleController::class, 'update'])->middleware('permission:schedule.update');
-Route::delete('/schedules/{schedule}', [DoctorScheduleController::class, 'destroy'])->middleware('permission:schedule.delete');
-
-// Patients
-Route::post('/patients', [PatientController::class, 'store'])->middleware('permission:patient.create');
-Route::post('/patients/{patient}/remove-restriction', [PatientController::class, 'removeRestriction'])
-    ->middleware('permission:patient.removeRestriction');

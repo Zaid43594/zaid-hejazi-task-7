@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\User;
 
@@ -30,5 +31,35 @@ class AppointmentPolicy
     {
         return $appointment->doctor->user_id === $user->id
             || $appointment->patient->user_id === $user->id;
+    }
+
+    public function viewMedicalRecord(User $user, Appointment $appointment): bool
+    {
+        if ($user->can('medicalRecord.viewAll')) {
+            return true;
+        }
+
+        if (! $user->can('medicalRecord.viewOwn')) {
+            return false;
+        }
+
+        if ($appointment->doctor->user_id === $user->id) {
+            return true;
+        }
+
+        return $appointment->patient->user_id === $user->id
+            && $appointment->status === AppointmentStatus::Completed;
+    }
+
+    public function writeMedicalRecord(User $user, Appointment $appointment): bool
+    {
+        return $user->can('medicalRecord.write')
+            && $appointment->doctor->user_id === $user->id;
+    }
+
+    public function complete(User $user, Appointment $appointment): bool
+    {
+        return $user->can('appointment.complete')
+            && $appointment->doctor->user_id === $user->id;
     }
 }

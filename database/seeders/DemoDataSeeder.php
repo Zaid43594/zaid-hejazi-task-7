@@ -71,7 +71,7 @@ class DemoDataSeeder extends Seeder
         $receptionist->syncRoles([RoleName::Receptionist->value]);
 
         // Patients
-        foreach ([['Mohammed Alsalem', '0500000301'], ['Noura Alqahtani', '0500000302']] as [$name, $phone]) {
+        foreach ([['Mohammed Alsalem', '0500000301'], ['Noura Alqahtani', '0500000302'], ['Omar Alharbi', '0500000303']] as [$name, $phone]) {
             $patient = User::firstOrCreate(
                 ['phone' => $phone],
                 ['name' => $name, 'password' => 'Password@123', 'is_active' => true]
@@ -79,5 +79,9 @@ class DemoDataSeeder extends Seeder
             $patient->syncRoles([RoleName::Patient->value]);
             PatientProfile::firstOrCreate(['user_id' => $patient->id]);
         }
+
+        // The third patient is restricted (two no-shows) to demonstrate the restriction rule
+        PatientProfile::where('user_id', User::where('phone', '0500000303')->value('id'))
+            ->update(['is_restricted' => true, 'restricted_until' => now()->addWeeks(2)]);
     }
 }
